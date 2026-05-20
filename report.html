@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Report</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: #f3f6fa;
+      color: #333;
+    }
+
+    .navbar {
+      background-color: #2563eb;
+      color: #fff;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .navbar h1 { font-size: 1.4rem; }
+
+    .navbar ul {
+      list-style: none;
+      display: flex;
+      gap: 20px;
+    }
+
+    .navbar ul a {
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    .navbar ul a:hover { text-decoration: underline; }
+
+    .report-container {
+      max-width: 900px;
+      background: #fff;
+      margin: 40px auto;
+      border-radius: 10px;
+      padding: 30px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .report-container h2 {
+      text-align: center;
+      color: #2563eb;
+      margin-bottom: 20px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input, select, button {
+      padding: 8px 12px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover { background: #1d4ed8; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background: #2563eb;
+      color: white;
+    }
+
+    tfoot td { font-weight: bold; }
+
+    .summary {
+      margin-top: 20px;
+      font-size: 1.1rem;
+      text-align: right;
+      color: #2563eb;
+    }
+
+    .btn-pdf {
+      display: block;
+      margin: 25px auto 0;
+      background: #22c55e;
+    }
+
+    .btn-pdf:hover { background: #16a34a; }
+  </style>
+</head>
+<body>
+  <!-- ===== Navigation Bar ===== -->
+  <div class="navbar">
+    <h1>Expense Tracker</h1>
+    <ul>
+      <a href="index.html">Home</a>
+      <a href="add expense.html">Add Expense</a>
+      <a href="#profile">Profile</a>
+      <a href="report.html" class="active">Report</a>
+      <a href="login.html">Login</a>
+      <a href="my account.html">My Account</a>
+    </ul>
+  </div>
+
+  <!-- ===== Expense Report Section ===== -->
+  <div class="report-container">
+    <h2>Expense Report</h2>
+
+    <div class="input-group">
+      <input type="date" id="date" />
+      <input type="text" id="category" placeholder="Category" />
+      <input type="number" id="amount" placeholder="Amount (₹)" />
+      <input type="number" id="budget" placeholder="Budget (₹)" />
+      <button onclick="addExpense()">Add</button>
+    </div>
+
+    <table id="reportTable">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Category</th>
+          <th>Amount (₹)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2">Total</td>
+          <td id="totalCell">0</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="summary" id="budgetStatus">Budget Status: --</div>
+    <button class="btn-pdf" onclick="generatePDF()">Download Report as PDF</button>
+  </div>
+
+  <!-- ===== Past History Section ===== -->
+  <div class="report-container">
+    <h2>Past Expense History</h2>
+    <div class="input-group">
+      <label for="sortOrder">Sort by Date:</label>
+      <select id="sortOrder" onchange="updateHistory()">
+        <option value="asc">Oldest First</option>
+        <option value="desc">Newest First</option>
+      </select>
+    </div>
+
+    <table id="historyTable">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Category</th>
+          <th>Amount (₹)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2">Total</td>
+          <td id="historyTotal">0</td>
+        </tr>
+      </tfoot>
+    </table>
+    <button class="btn-pdf" onclick="generateHistoryPDF()">Download History PDF</button>
+  </div>
+
+  <!-- ===== Weekly / Monthly Report Section ===== -->
+  <div class="report-container">
+    <h2>📅 Weekly / Monthly Report</h2>
+    <div class="input-group">
+      <label>Select Range:</label>
+      <input type="date" id="startDate" />
+      <input type="date" id="endDate" />
+      <button onclick="generateRangeReport()">Generate Report</button>
+    </div>
+
+    <table id="rangeTable">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Category</th>
+          <th>Amount (₹)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2">Total</td>
+          <td id="rangeTotal">0</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="summary" id="rangeSummary">Select a date range to view your report.</div>
+    <button class="btn-pdf" onclick="downloadRangePDF()">Download Weekly / Monthly Report</button>
+  </div>
+
+  <script>
+    const expenses = [];
+
+    function addExpense() {
+      const date = document.getElementById("date").value;
+      const category = document.getElementById("category").value.trim();
+      const amount = parseFloat(document.getElementById("amount").value);
+      const budget = parseFloat(document.getElementById("budget").value);
+
+      if (!date || !category || isNaN(amount) || isNaN(budget)) {
+        alert("Please fill in all fields correctly!");
+        return;
+      }
+
+      expenses.push({ date, category, amount, budget });
+
+      const tbody = document.querySelector("#reportTable tbody");
+      const row = document.createElement("tr");
+      row.innerHTML = `<td>${date}</td><td>${category}</td><td>${amount.toFixed(2)}</td>`;
+      tbody.appendChild(row);
+
+      updateTotals();
+      updateHistory();
+    }
+
+    function updateTotals() {
+      const total = expenses.reduce((sum, e) => sum + e.amount, 0);
+      document.getElementById("totalCell").textContent = total.toFixed(2);
+
+      const lastBudget = expenses[expenses.length - 1].budget;
+      const status = total > lastBudget
+        ? `Over Budget by ₹${(total - lastBudget).toFixed(2)}`
+        : `Within Budget: ₹${(lastBudget - total).toFixed(2)} left`;
+      document.getElementById("budgetStatus").textContent = "Budget Status: " + status;
+    }
+
+    function updateHistory() {
+      const tbody = document.querySelector("#historyTable tbody");
+      tbody.innerHTML = "";
+      const sortOrder = document.getElementById("sortOrder").value;
+      const sorted = [...expenses].sort((a, b) =>
+        sortOrder === "asc" ? new Date(a.date) - new Date(b.date) : new Date(b.date) - new Date(a.date)
+      );
+
+      sorted.forEach(e => {
+        const row = document.createElement("tr");
+        row.innerHTML = `<td>${e.date}</td><td>${e.category}</td><td>${e.amount.toFixed(2)}</td>`;
+        tbody.appendChild(row);
+      });
+
+      const total = sorted.reduce((sum, e) => sum + e.amount, 0);
+      document.getElementById("historyTotal").textContent = total.toFixed(2);
+    }
+
+    function generatePDF() {
+      const confirmDownload = confirm("Do you want to download your Expense Report as PDF?");
+      if (!confirmDownload) return;
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      let y = 20;
+
+      doc.setFontSize(16);
+      doc.text("Expense Report", 80, y);
+      y += 10;
+
+      expenses.forEach(e => {
+        doc.text(`Date: ${e.date} | Category: ${e.category} | Amount: ₹${e.amount.toFixed(2)}`, 20, y);
+        y += 8;
+      });
+
+      const total = expenses.reduce((sum, e) => sum + e.amount, 0);
+      doc.text(`Total: ₹${total.toFixed(2)}`, 20, y + 10);
+      doc.save("Expense_Report.pdf");
+    }
+
+    function generateHistoryPDF() {
+      const confirmDownload = confirm("Do you want to download your Past Expense History as PDF?");
+      if (!confirmDownload) return;
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      let y = 20;
+
+      doc.setFontSize(16);
+      doc.text("Past Expense History", 70, y);
+      y += 10;
+
+      expenses.forEach(e => {
+        doc.text(`Date: ${e.date} | Category: ${e.category} | Amount: ₹${e.amount.toFixed(2)}`, 20, y);
+        y += 8;
+      });
+
+      const total = expenses.reduce((sum, e) => sum + e.amount, 0);
+      doc.text(`Total: ₹${total.toFixed(2)}`, 20, y + 10);
+      doc.save("Past_Expense_History.pdf");
+    }
+
+    // === Weekly / Monthly Report ===
+    function generateRangeReport() {
+      const start = new Date(document.getElementById("startDate").value);
+      const end = new Date(document.getElementById("endDate").value);
+      const tbody = document.querySelector("#rangeTable tbody");
+      tbody.innerHTML = "";
+
+      if (!start || !end || isNaN(start) || isNaN(end)) {
+        alert("Please select valid start and end dates!");
+        return;
+      }
+
+      const filtered = expenses.filter(e => {
+        const d = new Date(e.date);
+        return d >= start && d <= end;
+      });
+
+      if (filtered.length === 0) {
+        document.getElementById("rangeSummary").textContent = "No expenses found in this range.";
+        document.getElementById("rangeTotal").textContent = "0";
+        return;
+      }
+
+      filtered.forEach(e => {
+        const row = document.createElement("tr");
+        row.innerHTML = `<td>${e.date}</td><td>${e.category}</td><td>${e.amount.toFixed(2)}</td>`;
+        tbody.appendChild(row);
+      });
+
+      const total = filtered.reduce((sum, e) => sum + e.amount, 0);
+      document.getElementById("rangeTotal").textContent = total.toFixed(2);
+      document.getElementById("rangeSummary").textContent =
+        `Total expenses from ${start.toLocaleDateString()} to ${end.toLocaleDateString()}: ₹${total.toFixed(2)}`;
+    }
+
+    function downloadRangePDF() {
+      const confirmDownload = confirm("Download Weekly / Monthly Report as PDF?");
+      if (!confirmDownload) return;
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      let y = 20;
+
+      doc.setFontSize(16);
+      doc.text("Weekly / Monthly Expense Report", 50, y);
+      y += 10;
+
+      const start = document.getElementById("startDate").value;
+      const end = document.getElementById("endDate").value;
+      const filtered = expenses.filter(e => {
+        const d = new Date(e.date);
+        return d >= new Date(start) && d <= new Date(end);
+      });
+
+      filtered.forEach(e => {
+        doc.text(`Date: ${e.date} | Category: ${e.category} | Amount: ₹${e.amount.toFixed(2)}`, 20, y);
+        y += 8;
+      });
+
+      const total = filtered.reduce((sum, e) => sum + e.amount, 0);
+      doc.text(`\nTotal: ₹${total.toFixed(2)}`, 20, y + 10);
+      doc.save("Weekly_Monthly_Report.pdf");
+    }
+  </script>
+</body>
+</html>

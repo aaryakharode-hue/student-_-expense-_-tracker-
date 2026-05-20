@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile | Student Expense Tracker</title>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="profile.css">
+</head>
+<body>
+  <div class="profile-container">
+    <div class="profile-card">
+      <div class="profile-header">
+        <img src="https://via.placeholder.com/100" alt="Profile Picture" class="profile-img">
+        <h2 id="profileName">Student Name</h2>
+        <p id="profileEmail">student@example.com</p>
+      </div>
+      <div class="profile-details">
+        <h3>Profile Details</h3>
+        <div class="detail"><strong>Name:</strong> <span id="detailName">Student Name</span></div>
+        <div class="detail"><strong>Email:</strong> <span id="detailEmail">student@example.com</span></div>
+        <div class="detail"><strong>Joined:</strong> <span id="detailJoined">2025-10-13</span></div>
+      </div>
+      <button id="logoutBtn">Logout <i class="fas fa-sign-out-alt"></i></button>
+    </div>
+  </div>
+
+  <script>
+    // Load user info from localStorage (last logged-in user)
+    const users = JSON.parse(localStorage.getItem('users')) || [];
+    if(users.length > 0){
+      const lastUser = users[users.length - 1]; // simple example
+      document.getElementById('profileName').textContent = lastUser.name;
+      document.getElementById('profileEmail').textContent = lastUser.email;
+      document.getElementById('detailName').textContent = lastUser.name;
+      document.getElementById('detailEmail').textContent = lastUser.email;
+      document.getElementById('detailJoined').textContent = new Date().toLocaleDateString();
+    }
+
+    // Logout button functionality
+    const logoutBtn = document.getElementById('logoutBtn');
+    logoutBtn.addEventListener('click', () => {
+      alert('You have logged out!');
+      window.location.href = 'login.html'; // redirect to login page
+    });
+  </script>
+</body>
+</html>

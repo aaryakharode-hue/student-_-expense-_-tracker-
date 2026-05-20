@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Student Expense Tracker</title>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="login.css">
+</head>
+  <!-- Navigation Bar -->
+<nav class="navbar">
+  <a href="index.html" class="nav-logo"><i class="fas fa-money-bill"></i> Student Expense Tracker</a>
+  <ul class="nav-menu">
+    <li><a href="index.html">Home</a></li>
+        <li><a href="add expense.html">Add Expense</a></li>
+        <li><a href="report.html">Report</a></li>
+        <li><a href="login.html">Login</a></li>
+        <li><a href="my account.html">My Account</a></li>
+  </ul>
+  <div class="hamburger">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</nav>
+
+  <div class="container" id="container">
+    <!-- Sign Up Form -->
+    <div class="form-container sign-up-container">
+      <form id="signUpForm">
+        <h1>Create Account</h1>
+        <div class="social-container">
+          <a href="#" class="social"><i class="fab fa-google"></i></a>
+          <a href="#" class="social"><i class="fab fa-facebook-f"></i></a>
+        </div>
+        <span>or use your email for registration</span>
+        <input type="text" placeholder="Name" id="signupName" required />
+        <input type="email" placeholder="Email" id="signupEmail" required />
+        <input type="password" placeholder="Password" id="signupPassword" required />
+        <button type="submit">Sign Up</button>
+      </form>
+    </div>
+
+    <!-- Sign In Form -->
+    <div class="form-container sign-in-container">
+      <form id="signInForm">
+        <h1>Sign in</h1>
+        <div class="social-container">
+          <a href="#" class="social"><i class="fab fa-google"></i></a>
+          <a href="#" class="social"><i class="fab fa-facebook-f"></i></a>
+        </div>
+        <span>or use your account</span>
+        <input type="email" placeholder="Email" id="signinEmail" required />
+        <input type="password" placeholder="Password" id="signinPassword" required />
+        <button type="submit">Sign In</button>
+      </form>
+    </div>
+
+    <!-- Overlay Section -->
+    <div class="overlay-container">
+      <div class="overlay">
+        <div class="overlay-panel overlay-left">
+          <h1>Welcome Back!</h1>
+          <p>To keep connected with us please login with your personal info</p>
+          <button class="ghost" id="signIn">Sign In</button>
+        </div>
+        <div class="overlay-panel overlay-right">
+          <h1>Hello, Student!</h1>
+          <p>Enter your personal details and start tracking expenses</p>
+          <button class="ghost" id="signUp">Sign Up</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Overlay toggle
+    const signUpButton = document.getElementById('signUp');
+    const signInButton = document.getElementById('signIn');
+    const container = document.getElementById('container');
+
+    signUpButton.addEventListener('click', () => container.classList.add("right-panel-active"));
+    signInButton.addEventListener('click', () => container.classList.remove("right-panel-active"));
+
+    // Sign-Up / Sign-In functionality
+    const signUpForm = document.getElementById('signUpForm');
+    const signInForm = document.getElementById('signInForm');
+
+    // Load users from localStorage or create empty array
+    let users = JSON.parse(localStorage.getItem('users')) || [];
+
+    // Sign Up
+    signUpForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('signupName').value;
+      const email = document.getElementById('signupEmail').value;
+      const password = document.getElementById('signupPassword').value;
+
+      // Check if user already exists
+      if(users.find(user => user.email === email)) {
+        alert('User already exists!');
+        return;
+      }
+
+      users.push({ name, email, password });
+      localStorage.setItem('users', JSON.stringify(users));
+      alert('Sign up successful! You can now sign in.');
+      container.classList.remove("right-panel-active");
+      signUpForm.reset();
+    });
+
+    // Sign In
+    signInForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const email = document.getElementById('signinEmail').value;
+      const password = document.getElementById('signinPassword').value;
+
+      const user = users.find(user => user.email === email && user.password === password);
+
+      if(user) {
+        alert(`Welcome back, ${user.name}!`);
+        signInForm.reset();
+      } else {
+        alert('Invalid email or password.');
+      }
+    });
+    
+  const hamburger = document.querySelector('.hamburger');
+  const navMenu = document.querySelector('.nav-menu');
+
+  hamburger.addEventListener('click', () => {
+    navMenu.classList.toggle('active');
+  });
+</script>
+
+  </script>
+</body>
+</html>

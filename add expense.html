@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Expense | Expense Tracker</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:"Poppins", sans-serif; }
+    body { background:#f3f6fa; color:#333; }
+
+    /* ===== Updated Navbar ===== */
+    .navbar {
+      background: #2563eb;
+      color: #fff;
+      padding: 12px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: 8px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .navbar h1 { font-size: 1.6rem; font-weight: 600; }
+    .navbar nav { display: flex; gap: 20px; list-style: none; }
+    .navbar nav a {
+      color: #fff; text-decoration: none; font-weight: 500;
+      padding: 6px 10px; border-radius: 6px; transition: all 0.3s ease;
+    }
+    .navbar nav a:hover { background: rgba(255, 255, 255, 0.2); }
+    .navbar nav a.active { background: #1e40af; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+
+    @media screen and (max-width: 768px) {
+      .navbar { flex-direction: column; align-items: flex-start; }
+      .navbar nav { flex-direction: column; width: 100%; gap: 10px; margin-top: 10px; }
+      .navbar nav a { width: 100%; text-align: left; padding: 8px 12px; }
+    }
+
+    /* ===== Container & Form ===== */
+    .container { max-width:700px; background:#fff; margin:40px auto; border-radius:10px; padding:30px; box-shadow:0 4px 8px rgba(0,0,0,0.1); }
+    h2 { text-align:center; color:#2563eb; margin-bottom:20px; }
+    .input-group { display:flex; flex-direction:column; gap:15px; }
+    label { font-weight:500; }
+    input, select, button { padding:10px; border-radius:6px; border:1px solid #ccc; font-size:14px; }
+    button { background:#2563eb; color:white; border:none; cursor:pointer; transition:0.3s; }
+    button:hover { background:#1e40af; }
+    .summary { margin-top:20px; font-size:1.1rem; text-align:center; color:#2563eb; font-weight:500; }
+    table { width:100%; border-collapse:collapse; margin-top:25px; }
+    th, td { border:1px solid #ddd; padding:10px; text-align:center; }
+    th { background:#2563eb; color:white; }
+    tfoot td { font-weight:bold; }
+    .btn-pdf { background:#22c55e; display:block; margin:25px auto 0; }
+    .btn-pdf:hover { background:#16a34a; }
+    .notification { text-align:center; background:#ef4444; color:white; padding:10px; margin-top:10px; border-radius:6px; display:none; }
+
+    /* ===== Chart Section ===== */
+    .chart-container {
+      margin-top: 30px;
+      text-align: center;
+    }
+
+    #expenseChart {
+      max-width: 300px;   /* smaller width */
+      max-height: 200px;  /* smaller height */
+      margin: 0 auto;     /* center chart */
+    }
+
+    .clear-btn {
+      background: #ef4444;
+      margin: 20px auto;
+      display: block;
+    }
+    .clear-btn:hover {
+      background: #dc2626;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <div class="navbar">
+    <h1>Expense Tracker</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="add expense.html" class="active">Add Expense</a>
+      <a href="report.html">Report</a>
+      <a href="login.html">Login</a>
+      <a href="my account.html">My Account</a>
+    </nav>
+  </div>
+
+  <!-- Add Income/Expense/Transfer Section -->
+  <div class="container">
+    <h2>Add Income, Expense or Transfer</h2>
+
+    <div class="input-group">
+      <label for="date">📅 Date</label>
+      <input type="date" id="date" />
+
+      <label for="type">💼 Type</label>
+      <select id="type">
+        <option value="Expense">Expense</option>
+        <option value="Income">Income</option>
+        <option value="Transfer">Transfer</option>
+      </select>
+
+      <label for="category">📂 Category</label>
+      <select id="category">
+        <option value="Housing/Rent "> housing/rent </option>
+        <option value="Food & Groceries">Food</option>
+        <option value="Transport">Transport</option>
+        <option value="Entertainment">Entertainment</option>
+        <option value="Bills">Bills</option>
+        <option value="Shopping">Shopping</option>
+        <option value="Education">Education</option>
+        <option value="Medical">Medical</option>
+        <option value="Travel">Travel</option>
+        <option value="Savings & Investments">Savings & Investments</option>
+        <option value="Insurance & Protection "> Insurance & Protection</option>
+        <option value="Subscriptions & Memberships">Subscriptions & Memberships</option>
+        <option value="Pet Expenses">Pet Expenses</option>
+        <option value="Emergency & Unexpected Expenses">Emergency & Unexpected Expenses</option>
+        <option value="Digital & Online Services">Digital & Online Services</option>
+         <option value="Other">other</option>
+      </select>
+
+      <!-- Transfer Method Dropdown -->
+      <div id="transferDetails" style="display:none;">
+        <label for="transferMethod">💳 Transfer Method</label>
+        <select id="transferMethod">
+          <option value="PhonePe">📱 PhonePe</option>
+          <option value="Google Pay">💰 Google Pay</option>
+          <option value="Paytm">💵 Paytm</option>
+          <option value="Bank Transfer">🏦 Bank Transfer</option>
+          <option value="Other">Other</option>
+        </select>
+
+        <!-- Bank Details (shown only for Bank Transfer) -->
+        <div id="bankDetails" style="display:none; margin-top:10px;">
+          <label for="bankName">🏦 Bank Name</label>
+          <input type="text" id="bankName" placeholder="Enter Bank Name" />
+
+          <label for="accountHolder">👤 Account Holder Name</label>
+          <input type="text" id="accountHolder" placeholder="Enter Account Holder Name" />
+
+          <label for="accountNumber">💳 Account Number</label>
+          <input type="text" id="accountNumber" placeholder="Enter Account Number" />
+        </div>
+      </div>
+
+      <label for="amount">💰 Amount (₹)</label>
+      <input type="number" id="amount" placeholder="Enter amount" />
+
+      <!-- Buttons -->
+      <button id="addExpenseBtn">Add Expense</button>
+      <button id="addIncomeBtn" style="display:none; background:#22c55e;">Add Income</button>
+      <button id="addTransferBtn" style="display:none; background:#f97316;">Add Transfer</button>
+    </div>
+
+    <div class="notification" id="notification">⚠️ Over Budget! Total exceeds ₹2000</div>
+
+    <table id="expenseTable">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Type</th>
+          <th>Category / Method</th>
+          <th>Details</th>
+          <th>Amount (₹)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4">Total</td>
+          <td id="totalCell">0</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="summary" id="budgetStatus">Budget Status: --</div>
+    <button class="btn-pdf" id="generatePDFBtn">Download Report PDF</button>
+    <button class="clear-btn" id="clearHistoryBtn">Clear History</button>
+
+    <div class="chart-container">
+      <h3 style="color:#2563eb;">Expense Breakdown</h3>
+      <canvas id="expenseChart"></canvas>
+    </div>
+  </div>
+
+  <script>
+const entries = JSON.parse(localStorage.getItem("entries")) || [];
+const totalCell = document.getElementById("totalCell");
+const budgetStatus = document.getElementById("budgetStatus");
+const notification = document.getElementById("notification");
+const BUDGET_LIMIT = 2000;
+
+const typeSelect = document.getElementById("type");
+const addExpenseBtn = document.getElementById("addExpenseBtn");
+const addIncomeBtn = document.getElementById("addIncomeBtn");
+const addTransferBtn = document.getElementById("addTransferBtn");
+const transferDetails = document.getElementById("transferDetails");
+const transferMethod = document.getElementById("transferMethod");
+const bankDetails = document.getElementById("bankDetails");
+const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+let chart;
+
+// Show relevant buttons & fields based on type
+typeSelect.addEventListener("change", () => {
+  if (typeSelect.value === "Income") {
+    addIncomeBtn.style.display = "block";
+    addExpenseBtn.style.display = "none";
+    addTransferBtn.style.display = "none";
+    transferDetails.style.display = "none";
+  } else if (typeSelect.value === "Expense") {
+    addExpenseBtn.style.display = "block";
+    addIncomeBtn.style.display = "none";
+    addTransferBtn.style.display = "none";
+    transferDetails.style.display = "none";
+  } else {
+    addTransferBtn.style.display = "block";
+    addExpenseBtn.style.display = "none";
+    addIncomeBtn.style.display = "none";
+    transferDetails.style.display = "block";
+  }
+});
+
+// Show bank fields only for bank transfer
+transferMethod.addEventListener("change", () => {
+  bankDetails.style.display = transferMethod.value === "Bank Transfer" ? "block" : "none";
+});
+
+// Add Income / Expense / Transfer Entry
+function addEntry(type) {
+  const date = document.getElementById("date").value;
+  const category = document.getElementById("category").value;
+  const amount = parseFloat(document.getElementById("amount").value);
+  const method = document.getElementById("transferMethod").value;
+  const bankName = document.getElementById("bankName").value;
+  const accountHolder = document.getElementById("accountHolder").value;
+  const accountNumber = document.getElementById("accountNumber").value;
+
+  if (!date || isNaN(amount)) {
+    alert("Please fill in all fields correctly!");
+    return;
+  }
+
+  let details = "";
+  if (type === "Transfer") {
+    details = (method === "Bank Transfer")
+      ? `Bank: ${bankName}, Holder: ${accountHolder}, A/C: ${accountNumber}`
+      : `Via ${method}`;
+  } else {
+    details = category;
+  }
+
+  const entry = { date, type, category, method, details, amount };
+  entries.push(entry);
+  localStorage.setItem("entries", JSON.stringify(entries));
+
+  const tbody = document.querySelector("#expenseTable tbody");
+  const row = document.createElement("tr");
+  row.innerHTML = `<td>${date}</td><td>${type}</td><td>${method || category}</td><td>${details}</td><td>${amount.toFixed(2)}</td>`;
+  tbody.appendChild(row);
+
+  updateSummary();
+  updateChart();
+  notification.style.display = "block";
+  setTimeout(() => { notification.style.display = "none"; }, 2000);
+}
+
+// Button events
+addExpenseBtn.addEventListener("click", () => addEntry("Expense"));
+addIncomeBtn.addEventListener("click", () => addEntry("Income"));
+addTransferBtn.addEventListener("click", () => addEntry("Transfer"));
+
+// Clear History
+clearHistoryBtn.addEventListener("click", () => {
+  if (confirm("Are you sure you want to clear all history?")) {
+    localStorage.removeItem("entries");
+    location.reload();
+  }
+});
+
+// Update totals and budget status
+function updateSummary() {
+  const total = entries.reduce((sum, e) => sum + e.amount, 0);
+  totalCell.textContent = total.toFixed(2);
+
+  if (total > BUDGET_LIMIT) {
+    notification.style.background = "#ef4444";
+    notification.textContent = `⚠️ Over Budget! Total exceeds ₹${BUDGET_LIMIT}`;
+    budgetStatus.textContent = `Budget Status: Over Budget by ₹${(total - BUDGET_LIMIT).toFixed(2)}`;
+  } else {
+    notification.style.background = "#22c55e";
+    notification.textContent = `✅ Entry Added Successfully!`;
+    budgetStatus.textContent = `Budget Status: Within Budget (₹${(BUDGET_LIMIT - total).toFixed(2)} left)`;
+  }
+}
+
+// Expense Chart
+function updateChart() {
+  const expenseData = {};
+  entries.forEach(e => {
+    if (e.type === "Expense") {
+      expenseData[e.category] = (expenseData[e.category] || 0) + e.amount;
+    }
+  });
+
+  const labels = Object.keys(expenseData);
+  const data = Object.values(expenseData);
+
+  const ctx = document.getElementById("expenseChart").getContext("2d");
+  if (chart) chart.destroy();
+  chart = new Chart(ctx, {
+    type: "pie",
+    data: {
+      labels: labels.length ? labels : ["No Data"],
+      datasets: [{
+        data: data.length ? data : [1],
+        backgroundColor: ["#2563eb","#f87171","#facc15","#34d399","#a78bfa","#fbbf24","#60a5fa","#fb7185","#4ade80","#c084fc"]
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+  });
+}
+
+// Populate table and chart on load
+window.onload = function() {
+  const tbody = document.querySelector("#expenseTable tbody");
+  entries.forEach(e => {
+    const row = document.createElement("tr");
+    row.innerHTML = `<td>${e.date}</td><td>${e.type}</td><td>${e.method || e.category}</td><td>${e.details}</td><td>${e.amount.toFixed(2)}</td>`;
+    tbody.appendChild(row);
+  });
+  updateSummary();
+  updateChart();
+};
+</script>
+</body>
+</html>
